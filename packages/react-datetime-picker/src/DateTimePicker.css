@@ -108,7 +108,6 @@
   z-index: 1;
 }
 
-.react-datetime-picker__calendar--closed,
 .react-datetime-picker__clock--closed {
   display: none;
 }

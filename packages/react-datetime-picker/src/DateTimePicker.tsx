@@ -778,7 +778,7 @@ export default function DateTimePicker(props: DateTimePickerProps): React.ReactE
   }
 
   function renderCalendar() {
-    if (isCalendarOpen === null || disableCalendar) {
+    if (!isCalendarOpen || disableCalendar) {
       return null;
     }
 
@@ -807,16 +807,7 @@ export default function DateTimePicker(props: DateTimePickerProps): React.ReactE
       )
     ) : (
       <Fit>
-        <div
-          ref={(ref) => {
-            if (ref && !isCalendarOpen) {
-              ref.removeAttribute('style');
-            }
-          }}
-          className={classNames}
-        >
-          {calendar}
-        </div>
+        <div className={classNames}>{calendar}</div>
       </Fit>
     );
   }
