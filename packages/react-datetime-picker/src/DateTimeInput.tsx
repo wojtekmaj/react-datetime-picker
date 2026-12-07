@@ -128,10 +128,7 @@ function renderCustomInputs(
   const matches = placeholder.match(pattern);
 
   return placeholder.split(pattern).reduce<React.ReactNode[]>((arr, element, index) => {
-    const divider = element && (
-      // biome-ignore lint/suspicious/noArrayIndexKey: index is stable here
-      <Divider key={`separator_${index}`}>{element}</Divider>
-    );
+    const divider = element && <Divider key={`separator_${index}`}>{element}</Divider>;
     arr.push(divider);
     const currentMatch = matches?.[index];
 
@@ -253,7 +250,6 @@ export default function DateTimeInput({
     setIsWidgetOpenOpen(isWidgetOpenProps);
   }, [isWidgetOpenProps]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: useEffect intentionally triggered on props change
   useEffect(() => {
     const nextValue = getDetailValueFrom({
       value: valueProps,
@@ -603,7 +599,6 @@ export default function DateTimeInput({
     }
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: onChangeExternal must run after internal value state updates
   useEffect(() => {
     if (!hasPendingInternalChange.current) {
       return;
