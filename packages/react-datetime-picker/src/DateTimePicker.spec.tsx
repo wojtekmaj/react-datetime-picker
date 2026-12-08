@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { act } from 'react';
@@ -60,8 +60,9 @@ describe('DateTimePicker', () => {
       </form>,
     );
 
-    const form = container.querySelector('form') as HTMLFormElement;
+    const form = container.querySelector('form');
     const customInputs = container.querySelectorAll('[data-input="true"]');
+    assert(form);
 
     expect(customInputs).toHaveLength(7);
 
@@ -889,7 +890,8 @@ describe('DateTimePicker', () => {
   it('closes Calendar when changing value by default', async () => {
     const { container } = await render(<DateTimePicker {...defaultProps} isCalendarOpen />);
 
-    const firstTile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+    const firstTile = container.querySelector('.react-calendar__tile');
+    assert(firstTile);
 
     await act(async () => {
       await userEvent.click(firstTile);
@@ -905,7 +907,8 @@ describe('DateTimePicker', () => {
       <DateTimePicker {...defaultProps} closeWidgets isCalendarOpen />,
     );
 
-    const firstTile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+    const firstTile = container.querySelector('.react-calendar__tile');
+    assert(firstTile);
 
     await act(async () => {
       await userEvent.click(firstTile);
@@ -921,7 +924,8 @@ describe('DateTimePicker', () => {
       <DateTimePicker {...defaultProps} closeWidgets={false} isCalendarOpen />,
     );
 
-    const firstTile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+    const firstTile = container.querySelector('.react-calendar__tile');
+    assert(firstTile);
 
     await act(async () => {
       await userEvent.click(firstTile);
@@ -939,7 +943,8 @@ describe('DateTimePicker', () => {
       <DateTimePicker {...defaultProps} isCalendarOpen shouldCloseWidgets={shouldCloseWidgets} />,
     );
 
-    const firstTile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+    const firstTile = container.querySelector('.react-calendar__tile');
+    assert(firstTile);
 
     await act(async () => {
       await userEvent.click(firstTile);
@@ -1042,9 +1047,9 @@ describe('DateTimePicker', () => {
     );
 
     // Navigate up the calendar
-    const drillUpButton = container.querySelector(
-      '.react-calendar__navigation__label',
-    ) as HTMLButtonElement;
+    const drillUpButton = container.querySelector('.react-calendar__navigation__label');
+    assert(drillUpButton);
+
     await userEvent.click(drillUpButton); // To year 2018
     await userEvent.click(drillUpButton); // To 2011 – 2020 decade
 
@@ -1078,9 +1083,9 @@ describe('DateTimePicker', () => {
     );
 
     // Navigate up the calendar
-    const drillUpButton = container.querySelector(
-      '.react-calendar__navigation__label',
-    ) as HTMLButtonElement;
+    const drillUpButton = container.querySelector('.react-calendar__navigation__label');
+    assert(drillUpButton);
+
     await userEvent.click(drillUpButton); // To year 2018
     await userEvent.click(drillUpButton); // To 2011 – 2020 decade
 
