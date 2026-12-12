@@ -2,10 +2,10 @@ import getUserLocale from 'get-user-locale';
 
 const formatterCache = new Map();
 
-export function getFormatter(
+function getDateTimeFormatter(
   options: Intl.DateTimeFormatOptions,
-): (locale: string | undefined, date: Date) => string {
-  return function formatter(locale: string | undefined, date: Date): string {
+): (locale: string | undefined) => Intl.DateTimeFormat {
+  return (locale: string | undefined) => {
     const localeWithDefault = locale || getUserLocale();
 
     if (!formatterCache.has(localeWithDefault)) {
@@ -17,11 +17,25 @@ export function getFormatter(
     if (!formatterCacheLocale.has(options)) {
       const formatter = new Intl.DateTimeFormat(localeWithDefault || undefined, options);
 
-      formatterCacheLocale.set(options, formatter.format.bind(formatter));
+      formatterCacheLocale.set(options, formatter);
     }
 
-    return formatterCacheLocale.get(options)(date);
+    return formatterCacheLocale.get(options);
   };
+}
+
+export function getFormatter(
+  options: Intl.DateTimeFormatOptions,
+): (locale: string | undefined, date: Date) => string {
+  const get = getDateTimeFormatter(options);
+  return (locale, date) => get(locale).format(date);
+}
+
+export function getFormatToParts(
+  options: Intl.DateTimeFormatOptions,
+): (locale: string | undefined, date: Date) => Intl.DateTimeFormatPart[] {
+  const get = getDateTimeFormatter(options);
+  return (locale, date) => get(locale).formatToParts(date);
 }
 
 const numberFormatterCache = new Map();
@@ -56,3 +70,5 @@ const formatDateOptions = {
 
 export const formatDate: (locale: string | undefined, date: Date) => string =
   getFormatter(formatDateOptions);
+
+export const formatDateToParts = getFormatToParts(formatDateOptions);

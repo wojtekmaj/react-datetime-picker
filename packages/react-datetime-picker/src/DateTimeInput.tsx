@@ -23,7 +23,7 @@ import SecondInput from 'react-time-picker/dist/TimeInput/SecondInput';
 import NativeInput from './DateTimeInput/NativeInput.js';
 import Divider from './Divider.js';
 
-import { formatDate, getFormatter, getNumberFormatter } from './shared/dateFormatter.js';
+import { formatDateToParts, getFormatter, getNumberFormatter } from './shared/dateFormatter.js';
 import { convert12to24, convert24to12 } from './shared/dates.js';
 import { between, getAmPmLabels } from './shared/utils.js';
 
@@ -309,46 +309,21 @@ export default function DateTimeInput({
     return getFormatter(formatterOptions);
   })();
 
-  const datePlaceholder = (() => {
-    const year = 2017;
-    const monthIndex = 11;
-    const day = 11;
-
-    const date = new Date(year, monthIndex, day);
-    const formattedDate = formatDate(locale, date);
-
-    const datePieces = ['year', 'month', 'day'] as const;
-    const datePieceReplacements = ['y', 'M', 'd'];
-
-    function formatDatePiece(name: keyof Intl.DateTimeFormatOptions, dateToFormat: Date) {
-      const formatterOptions =
-        getFormatterOptionsCache[name] ||
-        (() => {
-          const options = { [name]: 'numeric' };
-
-          getFormatterOptionsCache[name] = options;
-
-          return options;
-        })();
-
-      return getFormatter(formatterOptions)(locale, dateToFormat).match(/\d{1,}/);
-    }
-
-    let placeholder = formattedDate;
-    datePieces.forEach((datePiece, index) => {
-      const match = formatDatePiece(datePiece, date);
-
-      if (match) {
-        const formattedDatePiece = match[0];
-        const datePieceReplacement = datePieceReplacements[index] as string;
-        placeholder = placeholder.replace(formattedDatePiece, datePieceReplacement);
+  const datePlaceholder = formatDateToParts(locale, new Date(2017, 11, 11))
+    .map(({ type, value }) => {
+      switch (type) {
+        case 'year':
+        case 'relatedYear':
+          return 'y';
+        case 'month':
+          return 'M';
+        case 'day':
+          return 'd';
+        default:
+          return value;
       }
-    });
-    // See https://github.com/wojtekmaj/react-date-picker/issues/396
-    placeholder = placeholder.replace('17', 'y');
-
-    return placeholder;
-  })();
+    })
+    .join('');
 
   const timePlaceholder = (() => {
     const hour24 = 21;
