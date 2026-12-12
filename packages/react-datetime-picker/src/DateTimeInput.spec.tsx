@@ -32,6 +32,17 @@ describe('DateTimeInput', () => {
     yearAriaLabel: 'year',
   };
 
+  itIfFullICU.each(['ar-EG', 'bn-BD', 'hi-IN-u-nu-deva', 'en-US-u-ca-chinese'])(
+    'renders localized date fields for %s',
+    async (locale) => {
+      await render(<DateTimeInput {...defaultProps} locale={locale} />);
+
+      for (const name of ['day', 'month', 'year']) {
+        expect(page.getByRole('spinbutton', { name, exact: true })).toHaveLength(1);
+      }
+    },
+  );
+
   it('renders a native input and custom inputs', async () => {
     const { container } = await render(<DateTimeInput {...defaultProps} />);
 
