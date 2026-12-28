@@ -32,6 +32,16 @@ describe('DateTimeInput', () => {
     yearAriaLabel: 'year',
   };
 
+  it('renders a native input and custom inputs', async () => {
+    const { container } = await render(<DateTimeInput {...defaultProps} />);
+
+    const nativeInput = container.querySelector('input[type="datetime-local"]');
+    const customInputs = page.getByRole('spinbutton');
+
+    expect(nativeInput).toBeInTheDocument();
+    expect(customInputs).toHaveLength(5);
+  });
+
   itIfFullICU.each(['ar-EG', 'bn-BD', 'hi-IN-u-nu-deva', 'en-US-u-ca-chinese'])(
     'renders localized date fields for %s',
     async (locale) => {
@@ -43,14 +53,14 @@ describe('DateTimeInput', () => {
     },
   );
 
-  it('renders a native input and custom inputs', async () => {
-    const { container } = await render(<DateTimeInput {...defaultProps} />);
+  itIfFullICU('renders the day period for a 12-hour locale with non-Latin digits', async () => {
+    const date = new Date(2024, 0, 5, 9, 7);
 
-    const nativeInput = container.querySelector('input[type="datetime-local"]');
-    const customInputs = page.getByRole('spinbutton');
+    await render(<DateTimeInput {...defaultProps} locale="hi-IN-u-nu-deva" value={date} />);
 
-    expect(nativeInput).toBeInTheDocument();
-    expect(customInputs).toHaveLength(5);
+    const amPm = page.getByRole('combobox', { name: 'amPm' });
+
+    expect(amPm).toHaveValue('am');
   });
 
   it('does not render second input when maxDetail is "minute" or less', async () => {
