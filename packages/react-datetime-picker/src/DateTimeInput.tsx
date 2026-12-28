@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   getDate,
   getHours,
@@ -28,6 +28,8 @@ import { convert12to24, convert24to12 } from './shared/dates.js';
 import { between, getAmPmLabels } from './shared/utils.js';
 
 import type { AmPmType, Detail, LooseValuePiece } from './shared/types.js';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const getFormatterOptionsCache: Record<string, Intl.DateTimeFormatOptions> = {};
 
@@ -250,7 +252,8 @@ export default function DateTimeInput({
     setIsWidgetOpenOpen(isWidgetOpenProps);
   }, [isWidgetOpenProps]);
 
-  useEffect(() => {
+  // Sync before the next keystroke so a pending update cannot overwrite it
+  useIsomorphicLayoutEffect(() => {
     const nextValue = getDetailValueFrom({
       value: valueProps,
       minDate,
