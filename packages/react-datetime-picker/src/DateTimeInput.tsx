@@ -507,8 +507,6 @@ export default function DateTimeInput({
       secondInput.current,
     ].filter(filterBoolean);
 
-    const formElementsWithoutSelect = formElements.slice(1);
-
     const values: Record<string, string | number> & {
       amPm?: AmPmType;
     } = {};
@@ -517,7 +515,9 @@ export default function DateTimeInput({
         formElement.type === 'number' ? formElement.valueAsNumber : formElement.value;
     }
 
-    const isEveryValueEmpty = formElementsWithoutSelect.every((formElement) => !formElement.value);
+    const isEveryValueEmpty = formElements.every(
+      (formElement) => formElement === amPmInput.current || !formElement.value,
+    );
 
     if (isEveryValueEmpty) {
       onChangeProps(null, false);
