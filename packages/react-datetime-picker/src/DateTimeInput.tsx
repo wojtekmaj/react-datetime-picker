@@ -328,7 +328,7 @@ export default function DateTimeInput({
   const placeholder = format || `${datePlaceholder}\u00a0${timePlaceholder}`;
 
   const dateDivider = (() => {
-    const dividers = datePlaceholder.match(/[^0-9a-z]/i);
+    const dividers = datePlaceholder.match(/[^0-9a-z\u200e\u200f\u061c]/i);
     return dividers ? dividers[0] : null;
   })();
 

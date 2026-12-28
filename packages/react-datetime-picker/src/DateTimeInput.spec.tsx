@@ -572,6 +572,20 @@ describe('DateTimeInput', () => {
     expect(dayInput).toHaveFocus();
   });
 
+  itIfFullICU(
+    'jumps to the next field when the date separator includes a direction mark',
+    async () => {
+      await render(<DateTimeInput {...defaultProps} locale="ar-EG" />);
+
+      const dayInput = page.getByRole('spinbutton', { name: 'day' });
+      const monthInput = page.getByRole('spinbutton', { name: 'month' });
+
+      await userEvent.type(dayInput, '/');
+
+      expect(monthInput).toHaveFocus();
+    },
+  );
+
   it('jumps to the next field when time separator key is pressed', async () => {
     await render(<DateTimeInput {...defaultProps} />);
 
