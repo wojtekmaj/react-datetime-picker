@@ -680,6 +680,27 @@ describe('DateTimeInput', () => {
     expect(monthInput).toHaveFocus();
   });
 
+  it('reports an incomplete date when only the day is filled in 24-hour format', async () => {
+    const onChange = vi.fn();
+    const onInvalidChange = vi.fn();
+
+    await render(
+      <DateTimeInput
+        {...defaultProps}
+        format="dd/MM/y HH:mm"
+        onChange={onChange}
+        onInvalidChange={onInvalidChange}
+      />,
+    );
+
+    const dayInput = page.getByRole('spinbutton', { name: 'day' });
+
+    await userEvent.fill(dayInput, '14');
+
+    expect(onInvalidChange).toHaveBeenCalledOnce();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('triggers onChange correctly when changed custom input', async () => {
     const onChange = vi.fn();
     const date = new Date(2017, 8, 30, 22, 17, 0);
