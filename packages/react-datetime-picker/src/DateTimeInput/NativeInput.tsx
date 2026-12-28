@@ -32,7 +32,7 @@ export default function NativeInput({
     switch (valueType) {
       case 'hour':
         return (receivedValue: Date) =>
-          `${getISOLocalDate(receivedValue)}T${getHours(receivedValue)}:00`;
+          `${getISOLocalDate(receivedValue)}T${getHours(receivedValue).toString().padStart(2, '0')}:00`;
       case 'minute':
         return (receivedValue: Date) =>
           `${getISOLocalDate(receivedValue)}T${getHoursMinutes(receivedValue)}`;
