@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getDate,
   getHours,
@@ -203,7 +203,7 @@ export default function DateTimeInput({
   format,
   hourAriaLabel,
   hourPlaceholder,
-  isWidgetOpen: isWidgetOpenProps,
+  isWidgetOpen,
   locale,
   maxDate,
   maxDetail = 'minute',
@@ -241,16 +241,12 @@ export default function DateTimeInput({
   const hour24Input = useRef<HTMLInputElement>(null);
   const minuteInput = useRef<HTMLInputElement>(null);
   const secondInput = useRef<HTMLInputElement>(null);
-  const [isWidgetOpen, setIsWidgetOpenOpen] = useState(isWidgetOpenProps);
+  const wasWidgetOpen = useRef(isWidgetOpen);
   const lastPressedKey = useRef<KeyboardEvent['key'] | undefined>(undefined);
   const hasPendingInternalChange = useRef(false);
   const previousValueProps = useRef(valueProps);
 
-  useEffect(() => {
-    setIsWidgetOpenOpen(isWidgetOpenProps);
-  }, [isWidgetOpenProps]);
-
-  useEffect(() => {
+  const resetValue = useCallback(() => {
     const nextValue = getDetailValueFrom({
       value: valueProps,
       minDate,
@@ -278,13 +274,17 @@ export default function DateTimeInput({
     }
 
     previousValueProps.current = valueProps;
-  }, [
-    valueProps,
-    minDate,
-    maxDate,
-    // Toggling widget visibility resets values
-    isWidgetOpen,
-  ]);
+  }, [valueProps, minDate, maxDate]);
+
+  useEffect(resetValue, [resetValue]);
+
+  useEffect(() => {
+    if (wasWidgetOpen.current && !isWidgetOpen) {
+      resetValue();
+    }
+
+    wasWidgetOpen.current = isWidgetOpen;
+  }, [isWidgetOpen, resetValue]);
 
   const valueType = maxDetail;
 

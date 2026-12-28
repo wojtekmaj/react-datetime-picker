@@ -204,6 +204,21 @@ describe('DateTimeInput', () => {
     expect(customInputs.nth(5)).toHaveAttribute('value', '');
   });
 
+  it('preserves an unfinished edit when the widget opens', async () => {
+    const value = new Date(2026, 2, 31);
+
+    const { rerender } = await render(
+      <DateTimeInput {...defaultProps} isWidgetOpen={false} value={value} />,
+    );
+
+    const monthInput = page.getByRole('spinbutton', { name: 'month' });
+
+    await userEvent.fill(monthInput, '02');
+    await rerender(<DateTimeInput {...defaultProps} isWidgetOpen value={value} />);
+
+    expect(monthInput).toHaveValue(2);
+  });
+
   it('does not clear partial value when reopened with updated min/max props', async () => {
     const { rerender } = await render(
       <DateTimeInput
