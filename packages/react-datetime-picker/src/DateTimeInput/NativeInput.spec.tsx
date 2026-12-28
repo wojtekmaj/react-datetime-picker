@@ -44,13 +44,13 @@ describe('NativeInput', () => {
   // TODO: Investigate why ".000" is added here
   it.each`
     valueType   | parsedValue
-    ${'second'} | ${'2017-09-30T22:17:41'}
-    ${'minute'} | ${'2017-09-30T22:17'}
-    ${'hour'}   | ${'2017-09-30T22:00'}
+    ${'second'} | ${'2017-09-30T09:17:41'}
+    ${'minute'} | ${'2017-09-30T09:17'}
+    ${'hour'}   | ${'2017-09-30T09:00'}
   `(
     'displays given value properly if valueType is $valueType',
     async ({ valueType, parsedValue }) => {
-      const value = new Date(2017, 8, 30, 22, 17, 41);
+      const value = new Date(2017, 8, 30, 9, 17, 41);
 
       const { container } = await render(
         <NativeInput {...defaultProps} value={value} valueType={valueType} />,
