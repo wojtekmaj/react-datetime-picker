@@ -42,6 +42,27 @@ describe('DateTimeInput', () => {
     expect(customInputs).toHaveLength(5);
   });
 
+  itIfFullICU.each(['ar-EG', 'bn-BD', 'hi-IN-u-nu-deva', 'en-US-u-ca-chinese'])(
+    'renders localized date fields for %s',
+    async (locale) => {
+      await render(<DateTimeInput {...defaultProps} locale={locale} />);
+
+      for (const name of ['day', 'month', 'year']) {
+        expect(page.getByRole('spinbutton', { name, exact: true })).toHaveLength(1);
+      }
+    },
+  );
+
+  itIfFullICU('renders the day period for a 12-hour locale with non-Latin digits', async () => {
+    const date = new Date(2024, 0, 5, 9, 7);
+
+    await render(<DateTimeInput {...defaultProps} locale="hi-IN-u-nu-deva" value={date} />);
+
+    const amPm = page.getByRole('combobox', { name: 'amPm' });
+
+    expect(amPm).toHaveValue('am');
+  });
+
   it('does not render second input when maxDetail is "minute" or less', async () => {
     await render(<DateTimeInput {...defaultProps} maxDetail="minute" />);
 
@@ -550,6 +571,20 @@ describe('DateTimeInput', () => {
 
     expect(dayInput).toHaveFocus();
   });
+
+  itIfFullICU(
+    'jumps to the next field when the date separator includes a direction mark',
+    async () => {
+      await render(<DateTimeInput {...defaultProps} locale="ar-EG" />);
+
+      const dayInput = page.getByRole('spinbutton', { name: 'day' });
+      const monthInput = page.getByRole('spinbutton', { name: 'month' });
+
+      await userEvent.type(dayInput, '/');
+
+      expect(monthInput).toHaveFocus();
+    },
+  );
 
   it('jumps to the next field when time separator key is pressed', async () => {
     await render(<DateTimeInput {...defaultProps} />);

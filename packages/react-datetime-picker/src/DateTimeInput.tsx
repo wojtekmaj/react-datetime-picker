@@ -23,19 +23,22 @@ import SecondInput from 'react-time-picker/dist/TimeInput/SecondInput';
 import NativeInput from './DateTimeInput/NativeInput.js';
 import Divider from './Divider.js';
 
-import { formatDate, getFormatter, getNumberFormatter } from './shared/dateFormatter.js';
+import { formatDateToParts, getFormatToParts } from './shared/dateFormatter.js';
 import { convert12to24, convert24to12 } from './shared/dates.js';
-import { between, getAmPmLabels } from './shared/utils.js';
+import { between } from './shared/utils.js';
 
 import type { AmPmType, Detail, LooseValuePiece } from './shared/types.js';
 
-const getFormatterOptionsCache: Record<string, Intl.DateTimeFormatOptions> = {};
+const timeFormatters = {
+  hour: getFormatToParts({ hour: 'numeric' }),
+  minute: getFormatToParts({ hour: 'numeric', minute: 'numeric' }),
+  second: getFormatToParts({ hour: 'numeric', minute: 'numeric', second: 'numeric' }),
+};
 
 const defaultMinDate = new Date();
 defaultMinDate.setFullYear(1, 0, 1);
 defaultMinDate.setHours(0, 0, 0, 0);
 const defaultMaxDate = new Date(8.64e15);
-const allViews = ['hour', 'minute', 'second'] as const;
 
 function toDate(value: Date | string): Date {
   if (value instanceof Date) {
@@ -156,8 +159,6 @@ function renderCustomInputs(
     return arr;
   }, []);
 }
-
-const formatNumber = getNumberFormatter({ useGrouping: false });
 
 type DateTimeInputProps = {
   amPmAriaLabel?: string;
@@ -288,87 +289,46 @@ export default function DateTimeInput({
 
   const valueType = maxDetail;
 
-  const formatTime = (() => {
-    const level = allViews.indexOf(maxDetail);
-    const formatterOptions =
-      getFormatterOptionsCache[level] ||
-      (() => {
-        const options: Intl.DateTimeFormatOptions = { hour: 'numeric' };
-        if (level >= 1) {
-          options.minute = 'numeric';
-        }
-        if (level >= 2) {
-          options.second = 'numeric';
-        }
-
-        getFormatterOptionsCache[level] = options;
-
-        return options;
-      })();
-
-    return getFormatter(formatterOptions);
-  })();
-
-  const datePlaceholder = (() => {
-    const year = 2017;
-    const monthIndex = 11;
-    const day = 11;
-
-    const date = new Date(year, monthIndex, day);
-    const formattedDate = formatDate(locale, date);
-
-    const datePieces = ['year', 'month', 'day'] as const;
-    const datePieceReplacements = ['y', 'M', 'd'];
-
-    function formatDatePiece(name: keyof Intl.DateTimeFormatOptions, dateToFormat: Date) {
-      const formatterOptions =
-        getFormatterOptionsCache[name] ||
-        (() => {
-          const options = { [name]: 'numeric' };
-
-          getFormatterOptionsCache[name] = options;
-
-          return options;
-        })();
-
-      return getFormatter(formatterOptions)(locale, dateToFormat).match(/\d{1,}/);
-    }
-
-    let placeholder = formattedDate;
-    datePieces.forEach((datePiece, index) => {
-      const match = formatDatePiece(datePiece, date);
-
-      if (match) {
-        const formattedDatePiece = match[0];
-        const datePieceReplacement = datePieceReplacements[index] as string;
-        placeholder = placeholder.replace(formattedDatePiece, datePieceReplacement);
+  const datePlaceholder = formatDateToParts(locale, new Date(2017, 11, 11))
+    .map(({ type, value }: { type: string; value: string }) => {
+      switch (type) {
+        case 'year':
+        case 'relatedYear':
+          return 'y';
+        case 'month':
+          return 'M';
+        case 'day':
+          return 'd';
+        default:
+          return value;
       }
-    });
-    // See https://github.com/wojtekmaj/react-date-picker/issues/396
-    placeholder = placeholder.replace('17', 'y');
+    })
+    .join('');
 
-    return placeholder;
-  })();
+  const timeParts = timeFormatters[maxDetail](locale, new Date(2017, 0, 1, 21, 13, 14));
+  const is12Hour = timeParts.some(({ type }) => type === 'dayPeriod');
 
-  const timePlaceholder = (() => {
-    const hour24 = 21;
-    const hour12 = 9;
-    const minute = 13;
-    const second = 14;
-    const date = new Date(2017, 0, 1, hour24, minute, second);
-
-    return formatTime(locale, date)
-      .replace(formatNumber(locale, hour12), 'h')
-      .replace(formatNumber(locale, hour24), 'H')
-      .replace(formatNumber(locale, minute), 'mm')
-      .replace(formatNumber(locale, second), 'ss')
-      .replace(new RegExp(getAmPmLabels(locale).join('|')), 'a');
-  })();
+  const timePlaceholder = timeParts
+    .map(({ type, value }) => {
+      switch (type) {
+        case 'hour':
+          return is12Hour ? 'h' : 'H';
+        case 'minute':
+          return 'mm';
+        case 'second':
+          return 'ss';
+        case 'dayPeriod':
+          return 'a';
+        default:
+          return value;
+      }
+    })
+    .join('');
 
   const placeholder = format || `${datePlaceholder}\u00a0${timePlaceholder}`;
 
   const dateDivider = (() => {
-    const dividers = datePlaceholder.match(/[^0-9a-z]/i);
+    const dividers = datePlaceholder.match(/[^0-9a-z\u200e\u200f\u061c]/i);
     return dividers ? dividers[0] : null;
   })();
 
