@@ -365,6 +365,28 @@ describe('DateTimePicker', () => {
     expect(calendar).toBeInTheDocument();
   });
 
+  it('does not open a disabled calendar when the input gains focus', async () => {
+    const onCalendarOpen = vi.fn();
+
+    await render(
+      <DateTimePicker {...defaultProps} disableCalendar onCalendarOpen={onCalendarOpen} />,
+    );
+
+    await userEvent.click(page.getByRole('spinbutton', { name: 'day' }));
+
+    expect(onCalendarOpen).not.toHaveBeenCalled();
+  });
+
+  it('does not consume Escape when disableCalendar hides an open calendar', async () => {
+    await render(<DateTimePicker {...defaultProps} disableCalendar isCalendarOpen />);
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+
+    document.body.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('does not render Calendar component when given disableCalendar & isCalendarOpen flags', async () => {
     const { container } = await render(
       <DateTimePicker {...defaultProps} disableCalendar isCalendarOpen />,
@@ -415,6 +437,26 @@ describe('DateTimePicker', () => {
     const clock = container.querySelector('.react-clock');
 
     expect(clock).toBeInTheDocument();
+  });
+
+  it('does not open a disabled clock when the input gains focus', async () => {
+    const onClockOpen = vi.fn();
+
+    await render(<DateTimePicker {...defaultProps} disableClock onClockOpen={onClockOpen} />);
+
+    await userEvent.click(page.getByRole('spinbutton', { name: 'hour' }));
+
+    expect(onClockOpen).not.toHaveBeenCalled();
+  });
+
+  it('does not consume Escape when disableClock hides an open clock', async () => {
+    await render(<DateTimePicker {...defaultProps} disableClock isClockOpen />);
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+
+    document.body.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('does not render Clock component when given disableClock & isClockOpen flags', async () => {
