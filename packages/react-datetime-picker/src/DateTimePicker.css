@@ -20,7 +20,7 @@
 .react-datetime-picker__wrapper {
   display: flex;
   flex-grow: 1;
-  flex-shrink: 0;
+  flex-wrap: wrap;
   border: thin solid gray;
 }
 
@@ -78,6 +78,11 @@
   -webkit-appearance: menulist;
   -moz-appearance: menulist;
   appearance: menulist;
+}
+
+.react-datetime-picker__buttons {
+  display: flex;
+  margin-inline-start: auto;
 }
 
 .react-datetime-picker__button {
